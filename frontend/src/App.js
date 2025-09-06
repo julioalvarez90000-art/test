@@ -825,7 +825,7 @@ const CashierDashboard = () => {
 
   useEffect(() => {
     // Update orders from WebSocket
-    setOrders(wsOrders.filter(order => ['listo', 'pagado'].includes(order.status)));
+    setOrders(wsOrders.filter(order => ['listo', 'entregado', 'pagado'].includes(order.status)));
   }, [wsOrders]);
 
   const fetchOrders = async () => {
