@@ -425,6 +425,8 @@ class TacoPOSAPITester:
                 data=new_user_data,
                 role='mesero'
             )
+
+    def test_reports(self):
         """Test reports functionality"""
         print("\n" + "="*50)
         print("TESTING REPORTS")
