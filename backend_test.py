@@ -488,6 +488,9 @@ class TacoPOSAPITester:
         # Test menu operations
         self.test_menu_operations()
         
+        # Test NEW user management operations
+        self.test_user_management()
+        
         # Test order operations
         self.test_order_operations()
         
