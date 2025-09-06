@@ -488,8 +488,22 @@ async def get_orders(status: Optional[str] = None, current_user: User = Depends(
 
 @api_router.put("/orders/{order_id}/status", response_model=Order)
 async def update_order_status(order_id: str, status_data: OrderUpdate, current_user: User = Depends(get_current_user)):
-    if current_user.role not in ["cocinero", "cajero", "admin"]:
+    # Allow different roles to update specific statuses
+    allowed_updates = {
+        "cocinero": ["en_preparacion", "listo"],
+        "mesero": ["entregado"],  # Meseros can mark orders as delivered
+        "cajero": ["pagado"],
+        "admin": ["pendiente", "en_preparacion", "listo", "entregado", "pagado", "cancelado"]
+    }
+    
+    if current_user.role not in allowed_updates:
         raise HTTPException(status_code=403, detail="Permission denied")
+    
+    if status_data.status not in allowed_updates[current_user.role]:
+        raise HTTPException(
+            status_code=403, 
+            detail=f"Role {current_user.role} cannot set status to {status_data.status}"
+        )
     
     update_data = {
         "status": status_data.status,
