@@ -343,6 +343,59 @@ async def login(user_credentials: UserLogin):
 async def get_current_user_info(current_user: User = Depends(get_current_user)):
     return current_user
 
+# Users Management (Admin only)
+@api_router.get("/users", response_model=List[User])
+async def get_users(current_user: User = Depends(get_current_user)):
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Only admin can view users")
+    
+    users = await db.users.find({}).to_list(length=None)
+    return [User(**user) for user in users]
+
+@api_router.put("/users/{user_id}", response_model=User)
+async def update_user(user_id: str, user_data: UserCreate, current_user: User = Depends(get_current_user)):
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Only admin can update users")
+    
+    # Check if username/email already exists (excluding current user)
+    existing_user = await db.users.find_one({"username": user_data.username, "id": {"$ne": user_id}})
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Username already exists")
+    
+    existing_email = await db.users.find_one({"email": user_data.email, "id": {"$ne": user_id}})
+    if existing_email:
+        raise HTTPException(status_code=400, detail="Email already exists")
+    
+    # Update user
+    user_dict = user_data.dict()
+    if user_data.password:  # Only hash password if provided
+        user_dict["password"] = get_password_hash(user_data.password)
+    else:
+        user_dict.pop("password", None)  # Remove password field if empty
+    
+    user_dict["updated_at"] = datetime.now(timezone.utc).isoformat()
+    
+    result = await db.users.update_one({"id": user_id}, {"$set": user_dict})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    updated_user = await db.users.find_one({"id": user_id})
+    return User(**updated_user)
+
+@api_router.delete("/users/{user_id}")
+async def delete_user(user_id: str, current_user: User = Depends(get_current_user)):
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Only admin can delete users")
+    
+    if user_id == current_user.id:
+        raise HTTPException(status_code=400, detail="Cannot delete your own account")
+    
+    result = await db.users.update_one({"id": user_id}, {"$set": {"is_active": False}})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    return {"message": "User deleted successfully"}
+
 # Menu Items
 @api_router.get("/menu", response_model=List[MenuItem])
 async def get_menu_items():
