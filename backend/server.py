@@ -446,9 +446,10 @@ async def update_order_status(order_id: str, status_data: OrderUpdate, current_u
     order_obj = Order(**updated_order)
     
     # Broadcast status change
+    order_dict_for_ws = prepare_for_mongo(order_obj.dict())
     await manager.broadcast(json.dumps({
         "type": "order_status_updated",
-        "order": order_obj.dict()
+        "order": order_dict_for_ws
     }))
     
     return order_obj
