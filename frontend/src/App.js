@@ -469,15 +469,25 @@ const WaiterDashboard = () => {
               
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="lg:col-span-2">
-                  <div className="mb-4">
-                    <label className="block text-sm font-medium mb-2">Número de Mesa</label>
-                    <Input
-                      type="number"
-                      value={tableNumber}
-                      onChange={(e) => setTableNumber(e.target.value)}
-                      placeholder="Ej: 5"
-                      className="w-32"
-                    />
+                  <div className="mb-4 grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium mb-2">Número de Mesa</label>
+                      <Input
+                        type="number"
+                        value={tableNumber}
+                        onChange={(e) => setTableNumber(e.target.value)}
+                        placeholder="Ej: 5"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-2">Comentarios Especiales</label>
+                      <Input
+                        type="text"
+                        value={orderComments}
+                        onChange={(e) => setOrderComments(e.target.value)}
+                        placeholder="Ej: Carne bien cocida, sin cebolla..."
+                      />
+                    </div>
                   </div>
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
