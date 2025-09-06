@@ -413,11 +413,29 @@ const WaiterDashboard = () => {
     }
   };
 
+  const markOrderDelivered = async (orderId) => {
+    try {
+      await axios.put(`${API}/orders/${orderId}/status`, { status: 'entregado' });
+      toast({
+        title: "Orden entregada",
+        description: "La orden ha sido marcada como entregada",
+      });
+      fetchMyOrders();
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "No se pudo marcar como entregada",
+        variant: "destructive",
+      });
+    }
+  };
+
   const getStatusColor = (status) => {
     switch (status) {
       case 'pendiente': return 'bg-yellow-100 text-yellow-800';
       case 'en_preparacion': return 'bg-blue-100 text-blue-800';
       case 'listo': return 'bg-green-100 text-green-800';
+      case 'entregado': return 'bg-purple-100 text-purple-800';
       default: return 'bg-gray-100 text-gray-800';
     }
   };
@@ -427,6 +445,7 @@ const WaiterDashboard = () => {
       case 'pendiente': return <Clock className="w-4 h-4" />;
       case 'en_preparacion': return <ChefHat className="w-4 h-4" />;
       case 'listo': return <CheckCircle className="w-4 h-4" />;
+      case 'entregado': return <Eye className="w-4 h-4" />;
       default: return <AlertCircle className="w-4 h-4" />;
     }
   };
