@@ -325,7 +325,106 @@ class TacoPOSAPITester:
                 role='mesero'
             )
 
-    def test_reports(self):
+    def test_user_management(self):
+        """Test user management operations (NEW FEATURE)"""
+        print("\n" + "="*50)
+        print("TESTING USER MANAGEMENT (NEW FEATURE)")
+        print("="*50)
+        
+        if 'admin' not in self.tokens:
+            print("❌ Cannot test user management - missing admin token")
+            return False
+        
+        # Test GET /api/users (NEW ENDPOINT)
+        success, response = self.run_test(
+            "Get all users (admin)",
+            "GET",
+            "users",
+            200,
+            role='admin'
+        )
+        
+        if success and isinstance(response, list):
+            print(f"   Found {len(response)} users")
+            for user in response[:3]:  # Show first 3 users
+                print(f"   - {user['full_name']} ({user['username']}) - {user['role']}")
+        
+        # Test creating a new user
+        new_user_data = {
+            "username": f"test_user_{datetime.now().strftime('%H%M%S')}",
+            "email": f"test_{datetime.now().strftime('%H%M%S')}@test.com",
+            "full_name": "Test User API",
+            "password": "testpass123",
+            "role": "mesero"
+        }
+        
+        success, response = self.run_test(
+            "Create new user (admin)",
+            "POST",
+            "auth/register",
+            200,
+            data=new_user_data,
+            role='admin'
+        )
+        
+        test_user_id = None
+        if success and 'id' in response:
+            test_user_id = response['id']
+            print(f"   Created test user with ID: {test_user_id}")
+        
+        # Test updating user (NEW ENDPOINT)
+        if test_user_id:
+            updated_user_data = {
+                "username": new_user_data['username'],
+                "email": new_user_data['email'],
+                "full_name": "Updated Test User",
+                "password": "newpass123",
+                "role": "cajero"
+            }
+            
+            success, response = self.run_test(
+                "Update user (admin) - NEW ENDPOINT",
+                "PUT",
+                f"users/{test_user_id}",
+                200,
+                data=updated_user_data,
+                role='admin'
+            )
+            
+            if success:
+                print(f"   Updated user successfully")
+        
+        # Test deleting user (NEW ENDPOINT)
+        if test_user_id:
+            success, response = self.run_test(
+                "Delete user (admin) - NEW ENDPOINT",
+                "DELETE",
+                f"users/{test_user_id}",
+                200,
+                role='admin'
+            )
+            
+            if success:
+                print(f"   Deleted user successfully")
+        
+        # Test non-admin access to user management
+        if 'mesero' in self.tokens:
+            self.run_test(
+                "Get users (mesero) - should fail",
+                "GET",
+                "users",
+                403,
+                role='mesero'
+            )
+            
+            self.run_test(
+                "Create user (mesero) - should fail",
+                "POST",
+                "auth/register",
+                403,
+                data=new_user_data,
+                role='mesero'
+            )
         """Test reports functionality"""
         print("\n" + "="*50)
         print("TESTING REPORTS")
