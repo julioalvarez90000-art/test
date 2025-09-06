@@ -402,9 +402,10 @@ async def create_order(order_data: OrderCreate, current_user: User = Depends(get
     await db.orders.insert_one(order_data_mongo)
     
     # Broadcast to kitchen
+    order_dict_for_ws = prepare_for_mongo(order_obj.dict())
     await manager.broadcast(json.dumps({
         "type": "new_order",
-        "order": order_obj.dict()
+        "order": order_dict_for_ws
     }))
     
     return order_obj
