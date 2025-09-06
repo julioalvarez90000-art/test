@@ -128,6 +128,7 @@ class Order(BaseModel):
 class OrderCreate(BaseModel):
     table_number: int
     items: List[OrderItem]
+    comments: Optional[str] = None
 
 class OrderUpdate(BaseModel):
     status: str
