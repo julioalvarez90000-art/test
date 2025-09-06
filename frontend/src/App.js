@@ -1171,9 +1171,10 @@ const AdminDashboard = () => {
   return (
     <DashboardLayout title="Panel de Administración" role="admin">
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="overview">Resumen</TabsTrigger>
           <TabsTrigger value="menu">Menú</TabsTrigger>
+          <TabsTrigger value="users">Usuarios</TabsTrigger>
           <TabsTrigger value="orders">Órdenes</TabsTrigger>
           <TabsTrigger value="reports">Reportes</TabsTrigger>
         </TabsList>
@@ -1219,10 +1220,10 @@ const AdminDashboard = () => {
             <Card>
               <CardContent className="p-6">
                 <div className="flex items-center">
-                  <CreditCard className="w-8 h-8 text-purple-500" />
+                  <Users className="w-8 h-8 text-purple-500" />
                   <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-600">Promedio</p>
-                    <p className="text-2xl font-bold">${salesReport?.average_order?.toFixed(2) || 0}</p>
+                    <p className="text-sm font-medium text-gray-600">Usuarios</p>
+                    <p className="text-2xl font-bold">{users.length}</p>
                   </div>
                 </div>
               </CardContent>
@@ -1233,10 +1234,91 @@ const AdminDashboard = () => {
         <TabsContent value="menu" className="space-y-6">
           <div className="flex justify-between items-center">
             <h3 className="text-xl font-bold">Gestión de Menú</h3>
-            <Button>
-              <PlusCircle className="w-4 h-4 mr-2" />
-              Agregar Platillo
-            </Button>
+            <Dialog open={showNewMenuItem} onOpenChange={setShowNewMenuItem}>
+              <DialogTrigger asChild>
+                <Button>
+                  <PlusCircle className="w-4 h-4 mr-2" />
+                  Agregar Platillo
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Nuevo Platillo</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Nombre</label>
+                    <Input
+                      value={newMenuItem.name}
+                      onChange={(e) => setNewMenuItem({...newMenuItem, name: e.target.value})}
+                      placeholder="Nombre del platillo"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Descripción</label>
+                    <Input
+                      value={newMenuItem.description}
+                      onChange={(e) => setNewMenuItem({...newMenuItem, description: e.target.value})}
+                      placeholder="Descripción del platillo"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium mb-2">Precio</label>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        value={newMenuItem.price}
+                        onChange={(e) => setNewMenuItem({...newMenuItem, price: e.target.value})}
+                        placeholder="0.00"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-2">Categoría</label>
+                      <Select 
+                        value={newMenuItem.category} 
+                        onValueChange={(value) => setNewMenuItem({...newMenuItem, category: value})}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Seleccionar" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Tacos">Tacos</SelectItem>
+                          <SelectItem value="Quesadillas">Quesadillas</SelectItem>
+                          <SelectItem value="Bebidas">Bebidas</SelectItem>
+                          <SelectItem value="Postres">Postres</SelectItem>
+                          <SelectItem value="Extras">Extras</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-2">URL de Imagen</label>
+                    <Input
+                      value={newMenuItem.image_url}
+                      onChange={(e) => setNewMenuItem({...newMenuItem, image_url: e.target.value})}
+                      placeholder="https://..."
+                    />
+                  </div>
+                  <div className="flex space-x-3 pt-4">
+                    <Button 
+                      variant="outline" 
+                      onClick={() => setShowNewMenuItem(false)}
+                      className="flex-1"
+                    >
+                      Cancelar
+                    </Button>
+                    <Button 
+                      onClick={createMenuItem}
+                      className="flex-1"
+                      disabled={!newMenuItem.name || !newMenuItem.price || !newMenuItem.category}
+                    >
+                      Crear Platillo
+                    </Button>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -1260,6 +1342,130 @@ const AdminDashboard = () => {
           </div>
         </TabsContent>
 
+        <TabsContent value="users" className="space-y-6">
+          <div className="flex justify-between items-center">
+            <h3 className="text-xl font-bold">Gestión de Usuarios</h3>
+            <Dialog open={showNewUser} onOpenChange={setShowNewUser}>
+              <DialogTrigger asChild>
+                <Button>
+                  <PlusCircle className="w-4 h-4 mr-2" />
+                  Nuevo Usuario
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Crear Usuario</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium mb-2">Nombre Completo</label>
+                      <Input
+                        value={newUser.full_name}
+                        onChange={(e) => setNewUser({...newUser, full_name: e.target.value})}
+                        placeholder="Juan Pérez"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-2">Usuario</label>
+                      <Input
+                        value={newUser.username}
+                        onChange={(e) => setNewUser({...newUser, username: e.target.value})}
+                        placeholder="juan123"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Email</label>
+                    <Input
+                      type="email"
+                      value={newUser.email}
+                      onChange={(e) => setNewUser({...newUser, email: e.target.value})}
+                      placeholder="juan@email.com"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium mb-2">Contraseña</label>
+                      <Input
+                        type="password"
+                        value={newUser.password}
+                        onChange={(e) => setNewUser({...newUser, password: e.target.value})}
+                        placeholder="••••••••"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-2">Rol</label>
+                      <Select 
+                        value={newUser.role} 
+                        onValueChange={(value) => setNewUser({...newUser, role: value})}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="admin">Administrador</SelectItem>
+                          <SelectItem value="mesero">Mesero</SelectItem>
+                          <SelectItem value="cocinero">Cocinero</SelectItem>
+                          <SelectItem value="cajero">Cajero</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <div className="flex space-x-3 pt-4">
+                    <Button 
+                      variant="outline" 
+                      onClick={() => setShowNewUser(false)}
+                      className="flex-1"
+                    >
+                      Cancelar
+                    </Button>
+                    <Button 
+                      onClick={createUser}
+                      className="flex-1"
+                      disabled={!newUser.username || !newUser.email || !newUser.password || !newUser.full_name}
+                    >
+                      Crear Usuario
+                    </Button>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {users.map((user) => (
+              <Card key={user.id}>
+                <CardContent className="p-4">
+                  <div className="flex justify-between items-start mb-3">
+                    <div>
+                      <h4 className="font-semibold">{user.full_name}</h4>
+                      <p className="text-sm text-gray-600">@{user.username}</p>
+                      <p className="text-sm text-gray-600">{user.email}</p>
+                    </div>
+                    <Badge className={user.role === 'admin' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800'}>
+                      {user.role}
+                    </Badge>
+                  </div>
+                  <div className="flex space-x-2">
+                    <Button size="sm" variant="outline" className="flex-1">
+                      Editar
+                    </Button>
+                    <Button 
+                      size="sm" 
+                      variant="destructive" 
+                      onClick={() => deleteUser(user.id)}
+                      className="flex-1"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </TabsContent>
+
         <TabsContent value="orders" className="space-y-6">
           <h3 className="text-xl font-bold">Todas las Órdenes</h3>
           <div className="space-y-4">
@@ -1273,12 +1479,20 @@ const AdminDashboard = () => {
                       <p className="text-xs text-gray-500">
                         {new Date(order.created_at).toLocaleString()}
                       </p>
+                      {order.comments && (
+                        <p className="text-sm text-gray-600 mt-1">
+                          <strong>Comentarios:</strong> {order.comments}
+                        </p>
+                      )}
                     </div>
                     <div className="text-right">
-                      <p className="font-bold">${order.total_amount}</p>
+                      <p className="font-bold">${order.final_amount || order.total_amount}</p>
                       <Badge className={order.status === 'pagado' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}>
-                        {order.status}
+                        {order.status.replace('_', ' ')}
                       </Badge>
+                      {order.payment_method && (
+                        <p className="text-xs text-gray-500 mt-1">{order.payment_method}</p>
+                      )}
                     </div>
                   </div>
                 </CardContent>
