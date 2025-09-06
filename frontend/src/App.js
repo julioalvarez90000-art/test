@@ -388,7 +388,8 @@ const WaiterDashboard = () => {
     try {
       const orderData = {
         table_number: parseInt(tableNumber),
-        items: cart
+        items: cart,
+        comments: orderComments || null
       };
 
       await axios.post(`${API}/orders`, orderData);
@@ -400,6 +401,7 @@ const WaiterDashboard = () => {
 
       setCart([]);
       setTableNumber('');
+      setOrderComments('');
       setShowNewOrder(false);
       fetchMyOrders();
     } catch (error) {
