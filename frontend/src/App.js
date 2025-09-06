@@ -1066,7 +1066,7 @@ const CashierDashboard = () => {
                         onClick={processPayment}
                         className="flex-1 bg-green-500 hover:bg-green-600"
                       >
-                        Procesar Pago
+                        💳 Procesar Pago y Generar Ticket
                       </Button>
                     </div>
                   </div>
