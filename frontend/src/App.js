@@ -614,11 +614,26 @@ const WaiterDashboard = () => {
                     </div>
                   ))}
                 </div>
+                {order.comments && (
+                  <div className="mt-3 p-2 bg-gray-50 rounded text-sm">
+                    <strong>Comentarios:</strong> {order.comments}
+                  </div>
+                )}
                 <div className="border-t mt-3 pt-3">
-                  <div className="flex justify-between font-bold">
+                  <div className="flex justify-between font-bold mb-3">
                     <span>Total:</span>
                     <span className="text-green-600">${order.total_amount}</span>
                   </div>
+                  {order.status === 'listo' && (
+                    <Button
+                      onClick={() => markOrderDelivered(order.id)}
+                      className="w-full bg-purple-500 hover:bg-purple-600"
+                      size="sm"
+                    >
+                      <Eye className="w-4 h-4 mr-2" />
+                      Marcar como Entregado
+                    </Button>
+                  )}
                 </div>
               </CardContent>
             </Card>
