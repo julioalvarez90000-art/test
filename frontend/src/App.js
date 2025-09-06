@@ -1034,6 +1034,22 @@ const AdminDashboard = () => {
   const [menuItems, setMenuItems] = useState([]);
   const [salesReport, setSalesReport] = useState(null);
   const [orders, setOrders] = useState([]);
+  const [showNewMenuItem, setShowNewMenuItem] = useState(false);
+  const [showNewUser, setShowNewUser] = useState(false);
+  const [newMenuItem, setNewMenuItem] = useState({
+    name: '',
+    description: '',
+    price: '',
+    category: '',
+    image_url: ''
+  });
+  const [newUser, setNewUser] = useState({
+    username: '',
+    email: '',
+    full_name: '',
+    password: '',
+    role: 'mesero'
+  });
 
   useEffect(() => {
     fetchUsers();
@@ -1043,8 +1059,12 @@ const AdminDashboard = () => {
   }, []);
 
   const fetchUsers = async () => {
-    // This would need to be implemented in the backend
-    // For now, we'll show the current user info
+    try {
+      const response = await axios.get(`${API}/users`);
+      setUsers(response.data);
+    } catch (error) {
+      console.error('Error fetching users:', error);
+    }
   };
 
   const fetchMenuItems = async () => {
@@ -1071,6 +1091,80 @@ const AdminDashboard = () => {
       setOrders(response.data);
     } catch (error) {
       console.error('Error fetching orders:', error);
+    }
+  };
+
+  const createMenuItem = async () => {
+    try {
+      await axios.post(`${API}/menu`, {
+        ...newMenuItem,
+        price: parseFloat(newMenuItem.price)
+      });
+      
+      toast({
+        title: "¡Platillo creado!",
+        description: `${newMenuItem.name} ha sido agregado al menú`,
+      });
+      
+      setNewMenuItem({
+        name: '',
+        description: '',
+        price: '',
+        category: '',
+        image_url: ''
+      });
+      setShowNewMenuItem(false);
+      fetchMenuItems();
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "No se pudo crear el platillo",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const createUser = async () => {
+    try {
+      await axios.post(`${API}/auth/register`, newUser);
+      
+      toast({
+        title: "¡Usuario creado!",
+        description: `${newUser.full_name} ha sido registrado`,
+      });
+      
+      setNewUser({
+        username: '',
+        email: '',
+        full_name: '',
+        password: '',
+        role: 'mesero'
+      });
+      setShowNewUser(false);
+      fetchUsers();
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: error.response?.data?.detail || "No se pudo crear el usuario",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const deleteUser = async (userId) => {
+    try {
+      await axios.delete(`${API}/users/${userId}`);
+      toast({
+        title: "Usuario eliminado",
+        description: "El usuario ha sido desactivado",
+      });
+      fetchUsers();
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "No se pudo eliminar el usuario",
+        variant: "destructive",
+      });
     }
   };
 
