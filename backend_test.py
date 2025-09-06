@@ -195,7 +195,7 @@ class TacoPOSAPITester:
             print("❌ Cannot test orders - missing menu items or mesero token")
             return False
         
-        # Create order as mesero
+        # Create order as mesero WITH COMMENTS (NEW FEATURE)
         order_items = []
         for i, item in enumerate(self.menu_items[:2]):  # Use first 2 menu items
             order_items.append({
@@ -203,16 +203,18 @@ class TacoPOSAPITester:
                 "menu_item_name": item['name'],
                 "quantity": i + 1,
                 "unit_price": item['price'],
-                "total_price": (i + 1) * item['price']
+                "total_price": (i + 1) * item['price'],
+                "comments": f"Sin cebolla para {item['name']}" if i == 0 else None  # Test item comments
             })
         
         order_data = {
             "table_number": 5,
-            "items": order_items
+            "items": order_items,
+            "comments": "Carne bien cocida, sin picante"  # Test order comments (NEW FEATURE)
         }
         
         success, response = self.run_test(
-            "Create order (mesero)",
+            "Create order with comments (mesero)",
             "POST",
             "orders",
             200,
@@ -224,6 +226,8 @@ class TacoPOSAPITester:
             self.test_order_id = response['id']
             print(f"   Created order with ID: {self.test_order_id}")
             print(f"   Order total: ${response['total_amount']}")
+            if 'comments' in response and response['comments']:
+                print(f"   Order comments: {response['comments']}")
         
         # Get orders for different roles
         for role in ['mesero', 'cocinero', 'cajero', 'admin']:
@@ -258,14 +262,25 @@ class TacoPOSAPITester:
                 role='cocinero'
             )
         
-        # Test non-authorized status update
+        # Test NEW "entregado" status update (mesero can mark as delivered)
         if self.test_order_id and 'mesero' in self.tokens:
             self.run_test(
-                "Update order status (mesero) - should fail",
+                "Update order status to 'entregado' (mesero) - NEW FEATURE",
+                "PUT",
+                f"orders/{self.test_order_id}/status",
+                200,
+                data={"status": "entregado"},
+                role='mesero'
+            )
+        
+        # Test non-authorized status update for other statuses
+        if self.test_order_id and 'mesero' in self.tokens:
+            self.run_test(
+                "Update order status to 'en_preparacion' (mesero) - should fail",
                 "PUT",
                 f"orders/{self.test_order_id}/status",
                 403,
-                data={"status": "listo"},
+                data={"status": "en_preparacion"},
                 role='mesero'
             )
 
