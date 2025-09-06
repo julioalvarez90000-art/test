@@ -108,6 +108,7 @@ class OrderItem(BaseModel):
     quantity: int
     unit_price: float
     total_price: float
+    comments: Optional[str] = None  # Para comentarios especiales
 
 class Order(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
@@ -116,8 +117,11 @@ class Order(BaseModel):
     waiter_name: str
     items: List[OrderItem]
     total_amount: float
-    status: str = "pendiente"  # pendiente, en_preparacion, listo, pagado, cancelado
+    status: str = "pendiente"  # pendiente, en_preparacion, listo, entregado, pagado, cancelado
     payment_method: Optional[str] = None
+    tip_amount: float = 0.0
+    final_amount: Optional[float] = None
+    comments: Optional[str] = None  # Comentarios generales de la orden
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
