@@ -298,6 +298,7 @@ const WaiterDashboard = () => {
   const [menuItems, setMenuItems] = useState([]);
   const [cart, setCart] = useState([]);
   const [tableNumber, setTableNumber] = useState('');
+  const [orderComments, setOrderComments] = useState('');
   const [orders, setOrders] = useState([]);
   const [showNewOrder, setShowNewOrder] = useState(false);
   const { orders: wsOrders } = useWebSocket();
