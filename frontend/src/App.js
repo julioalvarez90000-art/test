@@ -841,14 +841,19 @@ const CashierDashboard = () => {
     if (!selectedOrder) return;
 
     try {
+      const finalAmount = selectedOrder.total_amount + (parseFloat(tipAmount) || 0);
+      
       await axios.post(`${API}/orders/${selectedOrder.id}/payment`, {
         payment_method: paymentMethod,
         tip_amount: parseFloat(tipAmount) || 0
       });
 
+      // Generate and show ticket
+      generateTicket(selectedOrder, paymentMethod, parseFloat(tipAmount) || 0, finalAmount);
+
       toast({
         title: "¡Pago procesado!",
-        description: `Mesa ${selectedOrder.table_number} - $${selectedOrder.total_amount + (parseFloat(tipAmount) || 0)}`,
+        description: `Mesa ${selectedOrder.table_number} - $${finalAmount}`,
       });
 
       setSelectedOrder(null);
@@ -861,6 +866,81 @@ const CashierDashboard = () => {
         variant: "destructive",
       });
     }
+  };
+
+  const generateTicket = (order, paymentMethod, tip, finalAmount) => {
+    const ticketContent = `
+      <div style="width: 300px; font-family: monospace; padding: 20px; margin: 0 auto;">
+        <div style="text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 10px;">
+          <h2 style="margin: 0;">🌮 TacoPOS</h2>
+          <p style="margin: 5px 0;">Sistema de Punto de Venta</p>
+        </div>
+        
+        <div style="margin-bottom: 10px;">
+          <p><strong>Mesa:</strong> ${order.table_number}</p>
+          <p><strong>Mesero:</strong> ${order.waiter_name}</p>
+          <p><strong>Fecha:</strong> ${new Date().toLocaleString()}</p>
+          <p><strong>Orden ID:</strong> ${order.id.slice(-8)}</p>
+        </div>
+        
+        <div style="border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 10px 0; margin: 10px 0;">
+          ${order.items.map(item => `
+            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+              <span>${item.quantity}x ${item.menu_item_name}</span>
+              <span>$${item.total_price}</span>
+            </div>
+          `).join('')}
+        </div>
+        
+        <div style="margin-bottom: 10px;">
+          <div style="display: flex; justify-content: space-between;">
+            <span>Subtotal:</span>
+            <span>$${order.total_amount}</span>
+          </div>
+          ${tip > 0 ? `
+            <div style="display: flex; justify-content: space-between;">
+              <span>Propina:</span>
+              <span>$${tip}</span>
+            </div>
+          ` : ''}
+          <div style="display: flex; justify-content: space-between; font-weight: bold; border-top: 1px solid #000; padding-top: 5px; margin-top: 5px;">
+            <span>TOTAL:</span>
+            <span>$${finalAmount}</span>
+          </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 15px;">
+          <p><strong>Método de Pago:</strong> ${paymentMethod.toUpperCase()}</p>
+          <p style="margin-top: 15px; font-size: 12px;">¡Gracias por su preferencia!</p>
+          <p style="font-size: 12px;">🌮 ¡Vuelva pronto! 🌮</p>
+        </div>
+      </div>
+    `;
+
+    // Open ticket in new window for printing
+    const ticketWindow = window.open('', '_blank', 'width=400,height=600');
+    ticketWindow.document.write(`
+      <html>
+        <head>
+          <title>Ticket - Mesa ${order.table_number}</title>
+          <style>
+            body { margin: 0; padding: 20px; font-family: monospace; }
+            @media print {
+              body { margin: 0; padding: 0; }
+            }
+          </style>
+        </head>
+        <body>
+          ${ticketContent}
+          <script>
+            window.onload = function() {
+              window.print();
+            }
+          </script>
+        </body>
+      </html>
+    `);
+    ticketWindow.document.close();
   };
 
   const readyOrders = orders.filter(order => order.status === 'listo');
