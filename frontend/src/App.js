@@ -310,7 +310,7 @@ const WaiterDashboard = () => {
 
   useEffect(() => {
     // Update orders from WebSocket
-    setOrders(wsOrders.filter(order => order.status !== 'pagado'));
+    setOrders(wsOrders.filter(order => !['pagado', 'cancelado'].includes(order.status)));
   }, [wsOrders]);
 
   const fetchMenuItems = async () => {
