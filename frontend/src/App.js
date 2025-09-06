@@ -630,10 +630,23 @@ const KitchenDashboard = () => {
   const updateOrderStatus = async (orderId, newStatus) => {
     try {
       await axios.put(`${API}/orders/${orderId}/status`, { status: newStatus });
+      
+      // Update local state immediately
+      setOrders(prevOrders => 
+        prevOrders.map(order => 
+          order.id === orderId 
+            ? { ...order, status: newStatus, updated_at: new Date().toISOString() }
+            : order
+        )
+      );
+      
       toast({
         title: "Estado actualizado",
-        description: `Orden actualizada a: ${newStatus}`,
+        description: `Orden actualizada a: ${newStatus.replace('_', ' ')}`,
       });
+      
+      // Refetch orders to ensure consistency
+      fetchOrders();
     } catch (error) {
       toast({
         title: "Error",
